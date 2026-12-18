@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo.gd" id="1_mundo"]
 [ext_resource type="Texture2D" path="res://assets/fondo_montanas.png" id="2_montanas"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/botones_ventana.gd" id="5_botones"]
 [ext_resource type="Texture2D" path="res://assets/icono_expandir.png" id="6_expandir"]
 [ext_resource type="Texture2D" path="res://assets/icono_cerrar.png" id="7_cerrar"]
+[ext_resource type="Script" path="res://scripts/combate/director.gd" id="8_director"]
+[ext_resource type="Script" path="res://scripts/interfaz/hud_combate.gd" id="9_hud"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_vacio"]
 
@@ -44,11 +46,25 @@ sprite_frames = SubResource("SpriteFrames_vacio")
 centered = false
 offset = Vector2(-8, -16)
 
+[node name="Combate" type="Node2D" parent="."]
+script = ExtResource("8_director")
+
 [node name="Camara" type="Camera2D" parent="."]
 anchor_mode = 0
 
 [node name="Interfaz" type="CanvasLayer" parent="."]
 layer = 10
+
+[node name="HudCombate" type="Control" parent="Interfaz"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_hud")
+director_path = NodePath("../../Combate")
 
 [node name="BotonesVentana" type="Control" parent="Interfaz"]
 layout_mode = 3

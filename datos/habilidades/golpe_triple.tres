@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DatosHabilidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/datos_habilidad.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/hab_golpe_triple.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_script")
+id = "golpe_triple"
+nombre = "Golpe triple"
+descripcion = "Tres cortes rapidos seguidos."
+tipo = 0
+recarga = 8.0
+golpes = 3
+multiplicador = 0.8
+uso_auto = 0
+icono = ExtResource("2_icono")
