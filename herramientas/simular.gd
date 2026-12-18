@@ -1,7 +1,7 @@
 extends SceneTree
 ## Simulación rápida del combate, sin ventana, para revisar el equilibrio y buscar errores.
 ## Uso (desde la raíz del repo):
-##   godot --headless --path . -s herramientas/simular.gd -- --sin-guardado [--minutos=20] [--subir]
+##   godot --headless --path . -s herramientas/simular.gd -- --sin-guardado [--minutos=20] [--sin-ascenso] [--sin-descenso]
 ## Imprime cada anuncio (pisos, jefes, derrotas) con el minuto de juego en que ocurrió.
 
 var _minutos := 20.0
@@ -25,8 +25,9 @@ func _process(delta: float) -> bool:
 		_director = root.get_node_or_null("Mundo/Combate")
 		if _director:
 			var progreso := root.get_node("Progreso")
-			if "--subir" in OS.get_cmdline_user_args():
-				progreso.subir_al_ganar = true
+			var args := OS.get_cmdline_user_args()
+			progreso.subir_al_ganar = not "--sin-ascenso" in args
+			progreso.bajar_al_perder = not "--sin-descenso" in args
 			_director.anuncio.connect(func(titulo: String, sub: String, _c: Color):
 				print("[%5.1f min] nv %2d  %-22s %s" % [_t / 60.0, progreso.nivel, titulo, sub]))
 	return _t >= _minutos * 60.0

@@ -24,6 +24,9 @@ var disponible := true
 ## Parpadea el borde cuando está lista para usarse.
 var avisar_lista := false
 var encima := false
+## Triangulito a la derecha para botones que abren un menú: 1 arriba, -1 abajo, 0 nada.
+var flecha := 0
+var alinear_izquierda := false
 
 var _presionado := false
 var _rechazo := 0.0
@@ -79,7 +82,9 @@ func _draw() -> void:
 		ancho_contenido += icono.get_width()
 	if not texto.is_empty():
 		ancho_contenido += TextoPixel.ancho(texto) + (2 if icono else 0)
-	var x := roundf(r.position.x + (r.size.x - ancho_contenido) / 2.0)
+	var x := roundf(r.position.x + (r.size.x - ancho_contenido - (6 if flecha != 0 else 0)) / 2.0)
+	if alinear_izquierda:
+		x = r.position.x + 3
 	if icono:
 		var y := roundf(r.position.y + (r.size.y - icono.get_height()) / 2.0)
 		draw_texture(icono, Vector2(x, y), modulado)
@@ -88,6 +93,14 @@ func _draw() -> void:
 		var c := color_texto
 		c.a *= modulado.a
 		TextoPixel.dibujar(self, Vector2(x, roundf(r.position.y + (r.size.y - TextoPixel.ALTO) / 2.0)), texto, c)
+
+	if flecha != 0:
+		var fx := r.end.x - 6
+		var fy := roundf(r.position.y + r.size.y / 2.0)
+		var c := COLOR_ACTIVO if activo else COLOR_BORDE_HOVER
+		for i in 3:
+			var y := fy - 1 + i if flecha > 0 else fy + 1 - i
+			draw_rect(Rect2(fx + 2 - i, y, 1 + i * 2, 1), c)
 
 	if recarga > 0.0:
 		var interior := r.grow(-1)

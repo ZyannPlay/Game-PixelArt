@@ -2,10 +2,11 @@ extends Node
 ## Autoload "Progreso": el avance de la partida y las reglas de pisos.
 ##
 ## Reglas de pisos (pedidas por Zyann):
-##  - Al completar un piso se repite el mismo, salvo que `subir_al_ganar` esté activo:
-##    entonces se pasa al siguiente.
-##  - Al perder se baja 1 piso, y otro más con cada derrota, hasta llegar a uno que el
-##    personaje pueda completar solo.
+##  - Ascenso (`subir_al_ganar`, activado por defecto): al completar un piso se pasa al
+##    siguiente. Desactivado, se repite el mismo piso.
+##  - Descenso (`bajar_al_perder`, activado por defecto): al perder se baja 1 piso, y otro
+##    más con cada derrota, hasta llegar a uno que el personaje pueda completar solo.
+##    Desactivado, se reintenta el mismo piso.
 ##  - SUPOSICIÓN: tras perder en el piso N, el auto-subir se detiene en N-1 hasta que el
 ##    personaje suba de nivel. Así no entra en un bucle de subir y caer.
 ## Todo se guarda solo en user://progreso.cfg.
@@ -23,9 +24,13 @@ var piso := 1
 ## Piso más alto al que el auto-subir puede llegar ahora mismo (baja al perder).
 var tope_subida := 1
 var piso_record := 1
-var subir_al_ganar := false:
+var subir_al_ganar := true:
 	set(v):
 		subir_al_ganar = v
+		_cambiado()
+var bajar_al_perder := true:
+	set(v):
+		bajar_al_perder = v
 		_cambiado()
 var habilidades_auto := true:
 	set(v):
@@ -55,9 +60,15 @@ func al_completar_piso() -> void:
 	_cambiado()
 
 
+## Piso al que irá el personaje si pierde ahora.
+func piso_tras_perder() -> int:
+	return maxi(1, piso - 1) if bajar_al_perder else piso
+
+
 func al_perder() -> void:
-	tope_subida = maxi(1, piso - 1)
-	piso = maxi(1, piso - 1)
+	if bajar_al_perder:
+		tope_subida = maxi(1, piso - 1)
+		piso = maxi(1, piso - 1)
 	_cambiado()
 
 
@@ -111,6 +122,7 @@ func guardar() -> void:
 	cfg.set_value("partida", "experiencia", experiencia)
 	cfg.set_value("partida", "oro", oro)
 	cfg.set_value("opciones", "subir_al_ganar", subir_al_ganar)
+	cfg.set_value("opciones", "bajar_al_perder", bajar_al_perder)
 	cfg.set_value("opciones", "habilidades_auto", habilidades_auto)
 	cfg.save(RUTA_GUARDADO)
 
@@ -127,5 +139,6 @@ func cargar() -> void:
 	nivel = maxi(1, cfg.get_value("partida", "nivel", 1))
 	experiencia = cfg.get_value("partida", "experiencia", 0)
 	oro = cfg.get_value("partida", "oro", 0)
-	subir_al_ganar = cfg.get_value("opciones", "subir_al_ganar", false)
+	subir_al_ganar = cfg.get_value("opciones", "subir_al_ganar", true)
+	bajar_al_perder = cfg.get_value("opciones", "bajar_al_perder", true)
 	habilidades_auto = cfg.get_value("opciones", "habilidades_auto", true)

@@ -8,7 +8,8 @@ Base para las etapas 2 (clases y grupo de 3) y 3 (inventario y equipo por clase)
 ## Reglas acordadas con Zyann
 - Mapas con pisos (Bosque: 10). Cada piso: varias hordas y un jefe al final.
 - Al perder: baja 1 piso, y otro por cada derrota más, hasta uno que complete solo.
-- Al completar un piso: lo repite; con la opción "Subir" activada, sube al siguiente.
+- Al completar un piso: sube al siguiente (Ascenso, activado por defecto) o lo repite.
+- Ascenso y Descenso se activan o desactivan desde un menú desplegable "Pisos".
 - Habilidades en modo Auto (las gestiona el juego) o Manual (el jugador elige cuándo).
 - Todo por etapas, pulido al detalle.
 
@@ -18,7 +19,6 @@ Base para las etapas 2 (clases y grupo de 3) y 3 (inventario y equipo por clase)
 - Pelea en tiempo real por turnos de ritmo: el héroe y el primer enemigo de la fila se
   golpean; el resto espera y se acerca cuando cae el primero.
 - Fuera de combate el héroe recupera un 3 % de vida por segundo; al empezar un piso, toda.
-- "Repetir" es la opción por defecto (así lo pidió Zyann).
 
 ## Enfoques considerados
 1. **Fichas de datos (.tres) + director de combate + componentes** (elegido): clases,

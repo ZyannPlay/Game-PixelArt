@@ -515,6 +515,25 @@ ICONOS_COMBATE = {
         ".WW....W.",
         "...WWWW..",
     ],
+    # Casillas del menú de pisos.
+    "casilla_si": [
+        "KKKKKKK",
+        "KVVVVVK",
+        "KVVVVWK",
+        "KWVVWVK",
+        "KVWWVVK",
+        "KVVVVVK",
+        "KKKKKKK",
+    ],
+    "casilla_no": [
+        "GGGGGGG",
+        "G.....G",
+        "G.....G",
+        "G.....G",
+        "G.....G",
+        "G.....G",
+        "GGGGGGG",
+    ],
     "moneda": [
         ".YYY.",
         "YYOYY",

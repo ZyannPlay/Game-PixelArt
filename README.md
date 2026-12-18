@@ -16,10 +16,12 @@ Juego pixel art infinito para PC, hecho con **Godot 4** (probado para 4.5). Mezc
 - El mapa **Bosque** tiene **10 pisos**. Cada piso tiene varias **hordas** (3 en el piso 1, una más cada 3 pisos) y al final un **jefe**, el Rey Slime.
 - El héroe (un **Luchador**) camina solo; cuando llega a una horda se para y pelean solos: golpes con espada, enemigos que saltan, embisten o se lanzan en picado, destellos, números de daño, chispas y sacudidas de pantalla.
 - Al ganar recibes **oro** y **experiencia**; al subir de nivel el héroe es más fuerte.
-- **Al perder** bajas **1 piso**, y otro más con cada derrota, hasta llegar a uno que puedas completar solo. El juego nunca se para.
-- **Al completar un piso** se repite el mismo. Con **Subir** activado pasas al siguiente cada vez que ganas.
+- Menú desplegable **Pisos** (tecla **S**) con dos opciones, las dos activadas de entrada:
+  - **Ascenso:** al completar un piso pasas al siguiente. Apagado, repites el mismo piso.
+  - **Descenso:** al perder bajas **1 piso**, y otro más con cada derrota, hasta llegar a uno que puedas completar solo. Apagado, reintentas el mismo piso.
+- El juego nunca se para: tras una derrota el héroe revive y sigue.
 - **Habilidades** del Luchador: *Golpe triple* (tecla **1**) y *Segundo aliento* (cura, tecla **2**). En modo **Auto** el juego las lanza solo; en **Manual** las lanzas tú (los botones parpadean cuando están listas).
-- Atajos: **A** cambia Auto/Manual, **S** cambia Subir/Repetir. Pasa el ratón por un botón para ver su ayuda.
+- Atajos: **A** cambia Auto/Manual, **S** abre el menú de pisos. Pasa el ratón por un botón para ver su ayuda.
 - La partida se guarda sola en `user://progreso.cfg`.
 
 ## Cómo abrirlo
@@ -60,7 +62,7 @@ Estas decisiones se tomaron sin preguntar y son fáciles de cambiar:
 - **Godot 4.5** con el renderizador *Compatibility* (más ligero y compatible con más PCs).
 - **Ventana mini de 480x270 abajo a la derecha** (`TAMANO_MINI` y `ESQUINA` en `scripts/ventana.gd`).
 - El héroe camina **siempre hacia la derecha** a 28 px/s.
-- Combate: si pierdes en el piso N con **Subir** activado, el auto-subir se queda en N-1 hasta que subas de nivel (para no subir y caer sin parar). **Repetir** es la opción por defecto.
+- Combate: si pierdes en el piso N con **Ascenso** y **Descenso** activados, el ascenso se queda en N-1 hasta que subas de nivel (para no subir y caer sin parar).
 - Escenario **plano** por ahora; la generación usa una semilla fija para que sea reproducible.
 - Textos y nombres del código **en español**.
 

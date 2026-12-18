@@ -3,13 +3,15 @@ extends Control
 ##  - Arriba a la izquierda: mapa, piso y una fila de puntos con las hordas (el rojo es el jefe).
 ##  - Arriba al centro: barra grande del jefe cuando aparece.
 ##  - Abajo a la izquierda: las habilidades (teclas 1 y 2), Auto/Manual (tecla A)
-##    y Subir/Repetir piso (tecla S).
+##    y el menú desplegable "Pisos" (tecla S) con Ascenso y Descenso.
 ##  - Abajo a la derecha: oro, nivel y experiencia.
 ##  - En el centro: anuncios ("Piso 3", "Jefe!", "Derrota"...).
 
 const ICONO_MONEDA := preload("res://assets/moneda.png")
 const ICONO_SUBIR := preload("res://assets/icono_subir.png")
 const ICONO_REPETIR := preload("res://assets/icono_repetir.png")
+const CASILLA_SI := preload("res://assets/casilla_si.png")
+const CASILLA_NO := preload("res://assets/casilla_no.png")
 const COLOR_PANEL := Color(0.1, 0.1, 0.18, 0.78)
 const COLOR_BORDE_PANEL := Color(0.3, 0.3, 0.45, 0.9)
 const COLOR_GRIS := Color(0.62, 0.62, 0.75)
@@ -22,7 +24,10 @@ const COLOR_JEFE := Color("c070ff")
 var director: Node
 var _botones_habilidad: Array[BotonPixel] = []
 var _boton_auto: BotonPixel
-var _boton_subir: BotonPixel
+var _boton_pisos: BotonPixel
+var _menu_pisos: Control
+var _opcion_ascenso: BotonPixel
+var _opcion_descenso: BotonPixel
 var _fundido: ColorRect
 
 # Anuncio actual.
@@ -56,11 +61,13 @@ func _ready() -> void:
 	_boton_auto.presionado.connect(_alternar_auto)
 	add_child(_boton_auto)
 
-	_boton_subir = BotonPixel.new()
-	_boton_subir.position = Vector2(x_toggles, 125)
-	_boton_subir.size = Vector2(40, 8)
-	_boton_subir.presionado.connect(_alternar_subir)
-	add_child(_boton_subir)
+	_boton_pisos = BotonPixel.new()
+	_boton_pisos.position = Vector2(x_toggles, 125)
+	_boton_pisos.size = Vector2(40, 8)
+	_boton_pisos.texto = "Pisos"
+	_boton_pisos.presionado.connect(_alternar_menu_pisos)
+	add_child(_boton_pisos)
+	_crear_menu_pisos()
 
 	_fundido = ColorRect.new()
 	_fundido.color = Color(0.04, 0.04, 0.08, 0.0)
@@ -80,7 +87,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		KEY_A:
 			_alternar_auto()
 		KEY_S:
-			_alternar_subir()
+			_alternar_menu_pisos()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -97,8 +104,47 @@ func _alternar_auto() -> void:
 	Progreso.habilidades_auto = not Progreso.habilidades_auto
 
 
-func _alternar_subir() -> void:
-	Progreso.subir_al_ganar = not Progreso.subir_al_ganar
+# --- Menú desplegable de pisos ----------------------------------------------------------
+
+func _crear_menu_pisos() -> void:
+	# Se abre hacia arriba, encima del botón "Pisos".
+	_menu_pisos = Control.new()
+	_menu_pisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_pisos.position = Vector2(_boton_pisos.position.x, 114 - 26)
+	_menu_pisos.size = Vector2(66, 25)
+	_menu_pisos.visible = false
+	_menu_pisos.draw.connect(func():
+		BotonPixel.marco(_menu_pisos, Rect2(Vector2.ZERO, _menu_pisos.size), Color(0.08, 0.08, 0.14, 0.95), COLOR_BORDE_PANEL))
+	add_child(_menu_pisos)
+	_opcion_ascenso = _crear_opcion("Ascenso", 3, func(): Progreso.subir_al_ganar = not Progreso.subir_al_ganar)
+	_opcion_descenso = _crear_opcion("Descenso", 13, func(): Progreso.bajar_al_perder = not Progreso.bajar_al_perder)
+
+
+func _crear_opcion(texto: String, y: int, al_pulsar: Callable) -> BotonPixel:
+	var b := BotonPixel.new()
+	b.texto = texto
+	b.position = Vector2(3, y)
+	b.size = Vector2(60, 9)
+	b.alinear_izquierda = true
+	b.presionado.connect(al_pulsar)
+	_menu_pisos.add_child(b)
+	return b
+
+
+func _alternar_menu_pisos() -> void:
+	_menu_pisos.visible = not _menu_pisos.visible
+
+
+## Cierra el menú al hacer clic fuera de él.
+func _input(evento: InputEvent) -> void:
+	if not _menu_pisos.visible:
+		return
+	if evento is InputEventMouseButton and evento.pressed:
+		var p := get_local_mouse_position()
+		var dentro := Rect2(_menu_pisos.position, _menu_pisos.size).has_point(p) \
+			or Rect2(_boton_pisos.position, _boton_pisos.size).has_point(p)
+		if not dentro:
+			_menu_pisos.visible = false
 
 
 func _al_anuncio(titulo: String, sub: String, color: Color) -> void:
@@ -138,11 +184,21 @@ func _actualizar_botones() -> void:
 	_boton_auto.ayuda = ("Habilidades: AUTO\nEl juego las lanza solo" if auto
 		else "Habilidades: MANUAL\nTu eliges cuando, teclas 1 y 2") + "\nCambiar: tecla A"
 	var subir: bool = Progreso.subir_al_ganar
-	_boton_subir.icono = ICONO_SUBIR if subir else ICONO_REPETIR
-	_boton_subir.texto = "Subir" if subir else "Repetir"
-	_boton_subir.activo = subir
-	_boton_subir.color_texto = Color("7cf08a") if subir else Color.WHITE
-	_boton_subir.ayuda = ("Al ganar: SUBES de piso" if subir else "Al ganar: REPITES el piso") + "\nCambiar: tecla S"
+	var bajar: bool = Progreso.bajar_al_perder
+	_boton_pisos.icono = ICONO_SUBIR if subir else ICONO_REPETIR
+	_boton_pisos.activo = _menu_pisos.visible
+	_boton_pisos.flecha = -1 if _menu_pisos.visible else 1
+	_boton_pisos.ayuda = "" if _menu_pisos.visible else "Opciones de pisos\n%s\n%s\nAbrir: tecla S" % [
+		"Al ganar: subes" if subir else "Al ganar: repites",
+		"Al perder: bajas" if bajar else "Al perder: reintentas"]
+	_opcion_ascenso.icono = CASILLA_SI if subir else CASILLA_NO
+	_opcion_ascenso.color_texto = Color("7cf08a") if subir else COLOR_GRIS
+	_opcion_ascenso.ayuda = ("Ascenso activado\nAl ganar subes de piso" if subir
+		else "Ascenso apagado\nAl ganar repites el piso")
+	_opcion_descenso.icono = CASILLA_SI if bajar else CASILLA_NO
+	_opcion_descenso.color_texto = Color("7cf08a") if bajar else COLOR_GRIS
+	_opcion_descenso.ayuda = ("Descenso activado\nAl perder bajas 1 piso" if bajar
+		else "Descenso apagado\nAl perder reintentas el piso")
 
 
 # --- Dibujo ------------------------------------------------------------------------------
@@ -250,8 +306,8 @@ func _dibujar_anuncio() -> void:
 
 func _dibujar_ayuda() -> void:
 	var b: BotonPixel = null
-	for boton in _botones_habilidad + [_boton_auto, _boton_subir]:
-		if boton.encima:
+	for boton in _botones_habilidad + [_boton_auto, _boton_pisos, _opcion_ascenso, _opcion_descenso]:
+		if boton.encima and boton.is_visible_in_tree():
 			b = boton
 	if b == null or b.ayuda.is_empty():
 		return
@@ -260,8 +316,13 @@ func _dibujar_ayuda() -> void:
 	for l in lineas:
 		ancho = maxi(ancho, TextoPixel.ancho(l))
 	var alto := lineas.size() * 7 + 4
-	var x := clampf(b.position.x, 2, 238 - ancho - 6)
+	var x := clampf(b.global_position.x, 2, 238 - ancho - 6)
 	var y := 114 - alto - 2  # encima del panel de abajo
+	if _menu_pisos.visible:
+		y = _menu_pisos.position.y - alto - 2
+		if b == _opcion_ascenso or b == _opcion_descenso:
+			x = clampf(_menu_pisos.position.x + _menu_pisos.size.x + 2, 2, 238 - ancho - 6)
+			y = _menu_pisos.position.y
 	BotonPixel.marco(self, Rect2(x, y, ancho + 6, alto), Color(0.06, 0.06, 0.12, 0.95), COLOR_BORDE_PANEL)
 	for i in lineas.size():
 		TextoPixel.dibujar(self, Vector2(x + 3, y + 3 + i * 7), lineas[i], Color.WHITE if i == 0 else COLOR_GRIS)

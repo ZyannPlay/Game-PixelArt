@@ -150,7 +150,7 @@ func _texto_siguiente_piso() -> String:
 func _al_morir_heroe() -> void:
 	estado = Estado.FIN
 	_habilidad_pedida = null
-	var piso_nuevo := maxi(1, Progreso.piso - 1)
+	var piso_nuevo := Progreso.piso_tras_perder()
 	var sub := "Bajas al piso %d" % piso_nuevo if piso_nuevo < Progreso.piso else "Vuelves a intentarlo"
 	anuncio.emit("Derrota", sub, COLOR_DERROTA)
 	sacudir(3.0)
