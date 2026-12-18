@@ -23,6 +23,8 @@ PALETA = {
     "P": (74, 59, 107, 255),  # pantalón
     "O": (90, 58, 34, 255),  # botas
     "W": (255, 255, 255, 255),
+    "G": (205, 214, 228, 255),  # hoja de la espada
+    "Y": (236, 188, 64, 255),  # empuñadura
 }
 CONTORNO = PALETA["K"]
 
@@ -228,6 +230,301 @@ ICONOS = {
 }
 
 
+# --- Héroe atacando: 2 cuadros de 24x16 (preparar y golpear) --------------------
+# El cuerpo queda en la misma posición que en heroe.png (alineado a la izquierda).
+def heroe_ataque():
+    hoja = Image.new("RGBA", (24 * 2, 16))
+    cuerpo = CUERPO + PIERNAS_ABIERTAS
+    # Cuadro 1: espada levantada detrás de la cabeza.
+    prep = desde_texto(cuerpo, 24)
+    for y in range(0, 8):
+        prep.putpixel((2, y), PALETA["G"])
+    prep.putpixel((2, 8), PALETA["Y"])
+    prep.putpixel((1, 8), PALETA["Y"])
+    prep.putpixel((3, 8), PALETA["Y"])
+    prep.putpixel((2, 9), PALETA["S"])
+    prep = contornear(prep)
+    # Cuadro 2: estocada al frente, con un destello de corte.
+    golpe = desde_texto(cuerpo, 24)
+    golpe.putpixel((13, 9), PALETA["S"])
+    golpe.putpixel((14, 8), PALETA["Y"])
+    golpe.putpixel((14, 9), PALETA["Y"])
+    golpe.putpixel((14, 10), PALETA["Y"])
+    for x in range(15, 22):
+        golpe.putpixel((x, 9), PALETA["G"])
+    golpe.putpixel((22, 9), (255, 255, 255, 255))
+    golpe = contornear(golpe)
+    for x, y in ((17, 5), (19, 6), (20, 12), (18, 13)):
+        golpe.putpixel((x, y), (255, 255, 255, 200))
+    hoja.paste(prep, (0, 0))
+    hoja.paste(golpe, (24, 0))
+    return hoja
+
+
+# --- Enemigos del Bosque (miran a la izquierda) ---------------------------------
+def elipse(img, cx, cy, rx, ry, color):
+    for y in range(img.size[1]):
+        for x in range(img.size[0]):
+            if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1:
+                img.putpixel((x, y), color)
+
+
+def ojos(img, xs, y, alto=2):
+    for x in xs:
+        for dy in range(alto):
+            img.putpixel((x, y + dy), (27, 27, 47, 255))
+        img.putpixel((x, y), (255, 255, 255, 255))
+
+
+def slime_cuadro(tam, ancho, alto, color, brillo, corona=False):
+    img = Image.new("RGBA", (tam, tam))
+    esc = tam // 16
+    cx = tam / 2
+    elipse(img, cx, tam - alto / 2, ancho / 2, alto / 2, color)
+    # brillo arriba a la derecha (mira a la izquierda)
+    elipse(img, cx + ancho * 0.18, tam - alto * 0.75, max(1.2, ancho / 10), max(1, alto / 10), brillo)
+    # ojos a la izquierda, de 1x2 (2x4 en el jefe)
+    ojo_y = int(tam - alto * 0.6)
+    for ox in (cx - ancho * 0.30, cx - ancho * 0.10):
+        for dx in range(esc):
+            for dy in range(2 * esc):
+                img.putpixel((int(ox) + dx, ojo_y + dy), (27, 27, 47, 255))
+    if corona:
+        top = int(tam - alto) - 1
+        oro = PALETA["Y"]
+        for x in range(int(cx - 6), int(cx + 6)):
+            img.putpixel((x, top), oro)
+            img.putpixel((x, top - 1), oro)
+        for x in (int(cx - 6), int(cx - 1), int(cx + 4)):
+            for dy in range(2, 5):
+                img.putpixel((x, top - dy), oro)
+                img.putpixel((x + 1, top - dy), oro)
+        img.putpixel((int(cx - 1), top - 1), (220, 60, 80, 255))
+        img.putpixel((int(cx), top - 1), (220, 60, 80, 255))
+    return contornear(img)
+
+
+def slime():
+    hoja = Image.new("RGBA", (16 * 2, 16))
+    hoja.paste(slime_cuadro(16, 13, 9, (110, 200, 90, 255), (200, 245, 170, 255)), (0, 0))
+    hoja.paste(slime_cuadro(16, 15, 7, (110, 200, 90, 255), (200, 245, 170, 255)), (16, 0))
+    return hoja
+
+
+def rey_slime():
+    hoja = Image.new("RGBA", (32 * 2, 32))
+    hoja.paste(slime_cuadro(32, 26, 19, (150, 90, 200, 255), (220, 190, 245, 255), True), (0, 0))
+    hoja.paste(slime_cuadro(32, 29, 16, (150, 90, 200, 255), (220, 190, 245, 255), True), (32, 0))
+    return hoja
+
+
+SETA = [
+    "................",
+    "................",
+    ".....RRRRRR.....",
+    "...RRWRRRRWRR...",
+    "..RRWWRRRRRRRR..",
+    "..RRRRRRRWWRRR..",
+    ".RRRRWRRRWWRRRR.",
+    ".RRRRRRRRRRRRRR.",
+    "....SSSSSSSS....",
+    "....SKSSKSSS....",
+    "....SKSSKSSS....",
+    "....SSSSSSSS....",
+    ".....SSSSSS.....",
+]
+SETA_PIES = [
+    [".....OO..OO.....", ".....OO..OO....."],
+    ["....OO....OO....", "................"],
+]
+
+
+def seta():
+    hoja = Image.new("RGBA", (16 * 2, 16))
+    for i, pies in enumerate(SETA_PIES):
+        filas = (SETA if i == 0 else SETA[1:] + ["................"]) + pies
+        filas = filas[:16]
+        filas += ["................"] * (16 - len(filas))
+        img = desde_texto([f.replace("R", "H") for f in filas], 16)
+        # sombrero rojo
+        for y in range(16):
+            for x in range(16):
+                if img.getpixel((x, y)) == PALETA["H"]:
+                    img.putpixel((x, y), (214, 64, 64, 255))
+        hoja.paste(contornear(img), (i * 16, 0))
+    return hoja
+
+
+def murcielago():
+    hoja = Image.new("RGBA", (16 * 2, 16))
+    cuerpo_c = (92, 70, 120, 255)
+    ala_c = (122, 96, 156, 255)
+    for i in range(2):
+        img = Image.new("RGBA", (16, 16))
+        elipse(img, 8, 8, 3.5, 3.5, cuerpo_c)
+        img.putpixel((6, 4), cuerpo_c)
+        img.putpixel((10, 4), cuerpo_c)
+        if i == 0:  # alas arriba
+            for x in range(0, 6):
+                for y in range(3 + x // 2, 8):
+                    img.putpixel((x, y), ala_c)
+                    img.putpixel((15 - x, y), ala_c)
+        else:  # alas abajo
+            for x in range(0, 6):
+                for y in range(8, 12 - x // 2):
+                    img.putpixel((x, y), ala_c)
+                    img.putpixel((15 - x, y), ala_c)
+        img.putpixel((6, 7), (250, 220, 90, 255))
+        img.putpixel((9, 7), (250, 220, 90, 255))
+        img.putpixel((7, 10), (255, 255, 255, 255))
+        hoja.paste(contornear(img), (i * 16, 0))
+    return hoja
+
+
+# --- Fuente pixel 3x5 (mayúsculas, números y signos) ---------------------------
+# Cada carácter ocupa una celda de 4x6 en una fila (3x5 + 1 px de separación).
+# El orden debe coincidir con CARACTERES en scripts/interfaz/texto_pixel.gd.
+CARACTERES = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/:+-!.%?x(),"
+GLIFOS = {
+    " ": ["...", "...", "...", "...", "..."],
+    "0": ["###", "#.#", "#.#", "#.#", "###"],
+    "1": [".#.", "##.", ".#.", ".#.", "###"],
+    "2": ["##.", "..#", ".#.", "#..", "###"],
+    "3": ["##.", "..#", ".#.", "..#", "##."],
+    "4": ["#.#", "#.#", "###", "..#", "..#"],
+    "5": ["###", "#..", "##.", "..#", "##."],
+    "6": [".##", "#..", "###", "#.#", "###"],
+    "7": ["###", "..#", ".#.", ".#.", ".#."],
+    "8": ["###", "#.#", "###", "#.#", "###"],
+    "9": ["###", "#.#", "###", "..#", "##."],
+    "A": [".#.", "#.#", "###", "#.#", "#.#"],
+    "B": ["##.", "#.#", "##.", "#.#", "##."],
+    "C": [".##", "#..", "#..", "#..", ".##"],
+    "D": ["##.", "#.#", "#.#", "#.#", "##."],
+    "E": ["###", "#..", "##.", "#..", "###"],
+    "F": ["###", "#..", "##.", "#..", "#.."],
+    "G": [".##", "#..", "#.#", "#.#", ".##"],
+    "H": ["#.#", "#.#", "###", "#.#", "#.#"],
+    "I": ["###", ".#.", ".#.", ".#.", "###"],
+    "J": ["..#", "..#", "..#", "#.#", ".#."],
+    "K": ["#.#", "#.#", "##.", "#.#", "#.#"],
+    "L": ["#..", "#..", "#..", "#..", "###"],
+    "M": ["#.#", "###", "###", "#.#", "#.#"],
+    "N": ["##.", "#.#", "#.#", "#.#", "#.#"],
+    "O": [".#.", "#.#", "#.#", "#.#", ".#."],
+    "P": ["##.", "#.#", "##.", "#..", "#.."],
+    "Q": [".#.", "#.#", "#.#", "##.", ".##"],
+    "R": ["##.", "#.#", "##.", "#.#", "#.#"],
+    "S": [".##", "#..", ".#.", "..#", "##."],
+    "T": ["###", ".#.", ".#.", ".#.", ".#."],
+    "U": ["#.#", "#.#", "#.#", "#.#", "###"],
+    "V": ["#.#", "#.#", "#.#", "#.#", ".#."],
+    "W": ["#.#", "#.#", "###", "###", "#.#"],
+    "X": ["#.#", "#.#", ".#.", "#.#", "#.#"],
+    "Y": ["#.#", "#.#", ".#.", ".#.", ".#."],
+    "Z": ["###", "..#", ".#.", "#..", "###"],
+    "/": ["..#", "..#", ".#.", "#..", "#.."],
+    ":": ["...", ".#.", "...", ".#.", "..."],
+    "+": ["...", ".#.", "###", ".#.", "..."],
+    "-": ["...", "...", "###", "...", "..."],
+    "!": [".#.", ".#.", ".#.", "...", ".#."],
+    ".": ["...", "...", "...", "...", ".#."],
+    "%": ["#.#", "..#", ".#.", "#..", "#.#"],
+    "?": ["##.", "..#", ".#.", "...", ".#."],
+    "x": ["...", "#.#", ".#.", "#.#", "..."],
+    "(": [".#.", "#..", "#..", "#..", ".#."],
+    ")": [".#.", "..#", "..#", "..#", ".#."],
+    ",": ["...", "...", "...", ".#.", "#.."],
+}
+
+
+def fuente():
+    img = Image.new("RGBA", (4 * len(CARACTERES), 6))
+    for i, c in enumerate(CARACTERES):
+        for y, fila in enumerate(GLIFOS[c]):
+            for x, p in enumerate(fila):
+                if p == "#":
+                    img.putpixel((i * 4 + x, y), (255, 255, 255, 255))
+    return img
+
+
+# --- Iconos de la interfaz de combate -------------------------------------------
+def icono_dibujo(filas, colores):
+    img = Image.new("RGBA", (len(filas[0]), len(filas)))
+    for y, fila in enumerate(filas):
+        for x, c in enumerate(fila):
+            if c != ".":
+                img.putpixel((x, y), colores[c])
+    return img
+
+
+COLORES_ICONO = {
+    "W": (255, 255, 255, 255),
+    "G": (205, 214, 228, 255),
+    "Y": (236, 188, 64, 255),
+    "O": (178, 120, 30, 255),
+    "R": (226, 72, 80, 255),
+    "r": (150, 40, 60, 255),
+    "V": (120, 220, 120, 255),
+    "K": (27, 27, 47, 255),
+}
+
+ICONOS_COMBATE = {
+    # Habilidad: Golpe triple (tres cortes).
+    "hab_golpe_triple": [
+        "....W..W..",
+        "...GW.GW.W",
+        "..GW.GW.GW",
+        ".GW.GW.GW.",
+        "GW.GW.GW..",
+        "W.GW.GW...",
+        "..W.GW....",
+        "....W.....",
+        "..........",
+        "..........",
+    ],
+    # Habilidad: Segundo aliento (corazón con cruz).
+    "hab_segundo_aliento": [
+        "..........",
+        ".RR...RR..",
+        "RRRR.RRRR.",
+        "RRRRWRRRR.",
+        "RRRWWWRRR.",
+        ".RRRWRRR..",
+        "..RRRRR...",
+        "...RRR....",
+        "....R.....",
+        "..........",
+    ],
+    # Subir de piso al ganar (flecha arriba) y repetir piso (flechas en círculo).
+    "icono_subir": [
+        "....V....",
+        "...VVV...",
+        "..VVVVV..",
+        ".VV.V.VV.",
+        "....V....",
+        "....V....",
+        "....V....",
+    ],
+    "icono_repetir": [
+        "..WWWW.W.",
+        ".W....WW.",
+        "W....WWW.",
+        "W........",
+        "W.......W",
+        ".WW....W.",
+        "...WWWW..",
+    ],
+    "moneda": [
+        ".YYY.",
+        "YYOYY",
+        "YYOYY",
+        "YYOYY",
+        ".YYY.",
+    ],
+}
+
+
 def main():
     os.makedirs(SALIDA, exist_ok=True)
     archivos = {
@@ -241,6 +538,16 @@ def main():
     }
     for nombre, filas in ICONOS.items():
         archivos[nombre] = icono(filas)
+    archivos.update({
+        "heroe_ataque": heroe_ataque(),
+        "slime": slime(),
+        "rey_slime": rey_slime(),
+        "seta": seta(),
+        "murcielago": murcielago(),
+        "fuente": fuente(),
+    })
+    for nombre, filas in ICONOS_COMBATE.items():
+        archivos[nombre] = icono_dibujo(filas, COLORES_ICONO)
     for nombre, img in archivos.items():
         img.save(os.path.join(SALIDA, nombre + ".png"))
         print("ok", nombre)

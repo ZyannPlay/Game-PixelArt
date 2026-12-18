@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DatosMapa" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/datos_mapa.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/datos/datos_enemigo.gd" id="2_ene_script"]
+[ext_resource type="Resource" path="res://datos/enemigos/slime.tres" id="3_slime"]
+[ext_resource type="Resource" path="res://datos/enemigos/seta.tres" id="4_seta"]
+[ext_resource type="Resource" path="res://datos/enemigos/murcielago.tres" id="5_murcielago"]
+[ext_resource type="Resource" path="res://datos/enemigos/rey_slime.tres" id="6_rey"]
+
+[resource]
+script = ExtResource("1_script")
+id = "bosque"
+nombre = "Bosque"
+pisos = 10
+enemigos = Array[ExtResource("2_ene_script")]([ExtResource("3_slime"), ExtResource("4_seta"), ExtResource("5_murcielago")])
+jefe = ExtResource("6_rey")

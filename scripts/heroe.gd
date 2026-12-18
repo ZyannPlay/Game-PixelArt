@@ -1,6 +1,8 @@
+class_name Heroe
 extends Node2D
 ## El héroe camina solo hacia la derecha, sin parar.
 ## Para detenerlo (por ejemplo, al empezar un combate) pon `caminando = false`.
+## Animaciones: "caminar", "quieto", y para el combate "preparar" y "golpe".
 
 signal se_detuvo
 signal reanudo
@@ -20,7 +22,10 @@ signal reanudo
 			se_detuvo.emit()
 
 const HOJA := preload("res://assets/heroe.png")
+const HOJA_ATAQUE := preload("res://assets/heroe_ataque.png")
 const TAM_CUADRO := 16
+const ANCHO_CUADRO_ATAQUE := 24
+const ANIMACIONES_ATAQUE := ["preparar", "golpe"]
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -51,4 +56,13 @@ func _crear_animaciones() -> SpriteFrames:
 		frames.add_frame("caminar", cuadro)
 	frames.add_animation("quieto")
 	frames.add_frame("quieto", frames.get_frame_texture("caminar", 1))
+	# Ataque (heroe_ataque.png): 2 cuadros de 24x16, el cuerpo en el mismo sitio que al caminar.
+	for i in ANIMACIONES_ATAQUE.size():
+		var nombre: String = ANIMACIONES_ATAQUE[i]
+		var cuadro := AtlasTexture.new()
+		cuadro.atlas = HOJA_ATAQUE
+		cuadro.region = Rect2(i * ANCHO_CUADRO_ATAQUE, 0, ANCHO_CUADRO_ATAQUE, TAM_CUADRO)
+		frames.add_animation(nombre)
+		frames.set_animation_loop(nombre, false)
+		frames.add_frame(nombre, cuadro)
 	return frames

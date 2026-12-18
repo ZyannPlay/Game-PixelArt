@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DatosHabilidad" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/datos_habilidad.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/hab_segundo_aliento.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_script")
+id = "segundo_aliento"
+nombre = "Segundo aliento"
+descripcion = "Recupera parte de la vida."
+tipo = 1
+recarga = 18.0
+curacion = 0.35
+uso_auto = 1
+umbral_vida = 0.45
+icono = ExtResource("2_icono")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DatosEnemigo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/datos_enemigo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/murcielago.png" id="2_hoja"]
+
+[resource]
+script = ExtResource("1_script")
+id = "murcielago"
+hoja = ExtResource("2_hoja")
+nombre = "Murcielago"
+fps = 6.0
+movimiento = 2
+altura = 9
+vida = 14
+ataque = 6
+defensa = 0
+cadencia = 1.1
+oro = 3
+experiencia = 4

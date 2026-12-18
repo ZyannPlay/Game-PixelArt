@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DatosEnemigo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/datos_enemigo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/rey_slime.png" id="2_hoja"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rey_slime"
+hoja = ExtResource("2_hoja")
+nombre = "Rey Slime"
+tam_cuadro = 32
+fps = 2.5
+movimiento = 0
+vida = 130
+ataque = 8
+defensa = 2
+cadencia = 1.9
+oro = 25
+experiencia = 30

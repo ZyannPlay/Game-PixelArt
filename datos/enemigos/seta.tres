@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosEnemigo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/datos_enemigo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/seta.png" id="2_hoja"]
+
+[resource]
+script = ExtResource("1_script")
+id = "seta"
+hoja = ExtResource("2_hoja")
+nombre = "Seta"
+fps = 4.0
+movimiento = 1
+vida = 26
+ataque = 5
+defensa = 1
+cadencia = 1.7
+oro = 3
+experiencia = 4
